@@ -86,8 +86,8 @@
 | 名前 | 期間 | 内容 |
 |---|---|---|
 | Robot Hub | 2026 年〜（開発中） | 自作ロボットをブラウザ（PC・スマホ）から操作・監視するシステム。ROS 2 Jazzy・Docker。緊急停止・自動ブレーキ、LiDAR の地図づくり（SLAM）と自動探索、6 軸アーム（MoveIt2）、物体検出、文字起こし。画面は React・TypeScript、日本語・英語。[紹介](https://yamanakarobotix.github.io/robot-hub.html) |
-| 100 kg 級クローラー | 2026 年〜（製作中） | レスキューロボコン 2026 に向けて。48 V・VESC・ブラシレスモーター（LA8308）・自作サイクロイド減速機 23:1 |
+| 100 kg 級クローラー | 2026 年〜（製作中） | レスキューロボコン 2026 に向けて。48 V・VESC・ブラシレスモーター（LA8308）・自作サイクロイド減速機 23:1。[開発記録](https://github.com/YamanakaRobotix/crawler-robot) |
 | 四足ロボット | （未記入） | 蜘蛛型ロボット。脚の設計・トルク計算・CNC 加工 |
 | 猫のカメラ（Cat Avatar Mirror） | 2026 年 | カメラで顔・手・体の動きを読み、猫のアバターを動かす Web アプリ（MediaPipe）。[開く](https://yamanakarobotix.github.io/cat_avatar_mirror/) |
 | ロボットの作り方ノート | 2026 年〜 | ロボットの作り方を体系化するノート。[読む](https://github.com/YamanakaRobotix/robot-mecha-knowledge) |
-| 回路・基板 | 2026 年〜 | KiCad 10。push で自動検査・発注用データを作る仕組み。[リポジトリ](https://github.com/YamanakaRobotix/robot-circuits) |
+| 回路・基板 | 2026 年〜 | KiCad 10。push で自動検査・発注用データを作る仕組み。48 V の電源基板（逆接続の保護・回生のブレーキ回路）。[リポジトリ](https://github.com/YamanakaRobotix/robot-circuits) |
