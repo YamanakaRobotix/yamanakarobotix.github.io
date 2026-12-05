@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot Hub の入れ方</title>
+<meta name="description" content="自作ロボットをブラウザから操作・監視する Robot Hub の、できること・要る物・入れ方">
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #5d6676;
+    --line: #e2e5ea; --accent: #2f6fdb; --tag: #eef2f8; --code: #f0f2f6; --warn: #fff6e0; --warnline: #f0c36d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12151b; --card: #1b2029; --text: #e6e9ef; --muted: #9aa3b2;
+      --line: #2a303b; --accent: #7aa7ff; --tag: #242b37; --code: #11151c; --warn: #2b2618; --warnline: #8a6d2a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.7;
+    font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 16px 56px; }
+  a { color: var(--accent); }
+  .back { font-size: .9rem; text-decoration: none; }
+  h1 { font-size: 1.7rem; margin: 12px 0 4px; }
+  .lead { color: var(--muted); margin: 0 0 20px; }
+  h2 { font-size: 1.2rem; margin: 36px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin: 12px 0; }
+  .note { background: var(--warn); border: 1px solid var(--warnline); border-radius: 12px; padding: 12px 16px; }
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  .feat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .feat b { display: block; margin-bottom: 2px; }
+  .feat span { color: var(--muted); font-size: .9rem; }
+  ol.steps { list-style: none; counter-reset: s; padding: 0; margin: 0; }
+  ol.steps > li { counter-increment: s; position: relative; padding: 14px 16px 14px 56px; background: var(--card);
+    border: 1px solid var(--line); border-radius: 12px; margin: 10px 0; }
+  ol.steps > li::before { content: counter(s); position: absolute; left: 14px; top: 14px; width: 28px; height: 28px;
+    border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; display: grid; place-items: center; }
+  ol.steps p { margin: 4px 0; }
+  pre { background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; overflow-x: auto;
+    font-size: .85rem; line-height: 1.5; margin: 8px 0; white-space: pre; }
+  code { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; width: 8.5em; }
+  @media (max-width: 520px) { th { width: 6.5em; } th, td { padding: 8px 6px; } }
+  .ok { color: #2e9e5b; font-weight: 700; } .wip { color: #c98a1a; font-weight: 700; }
+  .scroll { overflow-x: auto; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="./">← 作った物の一覧</a>
+  <h1>🤖 Robot Hub</h1>
+  <p class="lead">自作ロボットを、ブラウザ（PC・スマホ）の 1 つの画面から操作・監視するシステム。ROS 2 Jazzy ＋ Docker。</p>
+
+  <div class="note">
+    <b>今の状態（2026-12）</b>：開発中。下の手順は「今動いている所まで」。
+    ロボットの実機が無くても、<b>ダミー（シミュレーション）</b>で画面・地図づくり・自動探索・アームを試せます。
+    ソースコードのリポジトリは今は非公開です（公開版を準備中）。
+  </div>
+
+  <h2>できること</h2>
+  <div class="grid">
+    <div class="feat"><b>🎮 操作</b><span>ゲームパッド（PS・Xbox・Nintendo）・画面のスティックで走らせる</span></div>
+    <div class="feat"><b>🛑 安全</b><span>緊急停止（ラッチ）、通信が 0.3 秒切れたら止まる、壁の手前で自動ブレーキ</span></div>
+    <div class="feat"><b>🗺️ 地図と自動探索</b><span>LiDAR で地図を作り（SLAM）、知らない場所を自分で回る</span></div>
+    <div class="feat"><b>🦾 アーム</b><span>6 軸アームの動作計画（MoveIt2）、姿勢の登録</span></div>
+    <div class="feat"><b>👁️ 視覚・聴覚</b><span>物体検出、動作の認識、声の文字起こし・声の指令</span></div>
+    <div class="feat"><b>⚙️ モーター</b><span>VESC（ブラシレスモーターのドライバー）を読む・回す、ESP32</span></div>
+    <div class="feat"><b>📊 状態</b><span>電圧・電流・温度・CPU・メモリ・ネットワークを 1 画面で</span></div>
+    <div class="feat"><b>🌐 どこからでも</b><span>スマホのブラウザ、日本語・英語、Tailscale で遠くから</span></div>
+  </div>
+
+  <h2>要る物</h2>
+  <div class="card scroll">
+    <table>
+      <tr><th>PC</th><td>Ubuntu 24.04（または Windows 11 の WSL2 の Ubuntu-24.04）。メモリ 16 GB 推奨（8 GB でも一部の機能を止めれば動く）、空き 40 GB</td></tr>
+      <tr><th>ネット</th><td>初回のビルドで Docker のイメージ・モデルを取ってくる（20〜40 分）</td></tr>
+      <tr><th>アカウント</th><td>GitHub（コードを取ってくる）</td></tr>
+      <tr><th>ロボット（無くてよい）</th><td>USB カメラ、LiDAR（YDLIDAR X4PRO）、VESC、ESP32、ゲームパッド。無い物はダミーが代わりに動く</td></tr>
+      <tr><th>見る端末</th><td>同じネットワークの PC・スマホのブラウザ（Chrome 推奨）</td></tr>
+    </table>
+  </div>
+
+  <h2>入れ方</h2>
+  <ol class="steps">
+    <li>
+      <p><b>Ubuntu を用意する</b>（Windows のときだけ。管理者の PowerShell で）</p>
+      <pre><code>wsl --install -d Ubuntu-24.04</code></pre>
+      <p>再起動して Ubuntu を開き、ユーザー名とパスワードを決める。</p>
+    </li>
+    <li>
+      <p><b>GitHub のコマンドを入れてログイン</b>（Ubuntu のターミナルで）</p>
+      <pre><code>sudo apt-get update &amp;&amp; sudo apt-get install -y gh &amp;&amp; gh auth login</code></pre>
+      <p>「GitHub.com → HTTPS → ブラウザでログイン」を選ぶ。</p>
+    </li>
+    <li>
+      <p><b>入れる</b>（Docker・ビルド・起動まで全部自動）</p>
+      <pre><code>bash &lt;(gh api -H 'Accept: application/vnd.github.raw' 'repos/YamanakaRobotix/robot_hub/contents/scripts/install.sh?ref=jazzy-migration') --branch jazzy-migration --no-state</code></pre>
+      <p>Docker を入れた直後に 1 回止まる → ターミナルを開き直して、<b>同じ行をもう一度</b>。</p>
+      <p><code>--no-state</code>：まっさらから入れる。ロボットに載せる PC なら最後に <code>--role prod</code>。</p>
+    </li>
+    <li>
+      <p><b>画面を開く</b></p>
+      <pre><code>http://localhost:18000</code></pre>
+      <p>同じ PC のブラウザで。スマホからは PC の IP アドレスで（ホットスポットの作り方は network_setup.md）。</p>
+    </li>
+    <li>
+      <p><b>（使うなら）キーを入れる</b>：AI のタブを使うときは <code>~/robot_hub/.env</code> に Anthropic の API キー。入れたら</p>
+      <pre><code>cd ~/robot_hub &amp;&amp; docker compose up -d</code></pre>
+    </li>
+  </ol>
+
+  <h2>使い始め</h2>
+  <div class="card scroll">
+    <table>
+      <tr><th>ダミーで走らせる</th><td>ホームのタブ → 画面のスティック、またはゲームパッドの左スティック</td></tr>
+      <tr><th>止める</th><td>画面の 🛑、ゲームパッドの ○（PS）・B（Xbox）。解除は △・Y</td></tr>
+      <tr><th>地図・自動探索</th><td>地図のタブ → 自動探索。ダミーの世界（大岡山）を回る</td></tr>
+      <tr><th>よく使うコマンド</th><td><code>docker compose logs -f robot</code>（ログ）・<code>docker compose up -d --build</code>（コードを変えたあと）</td></tr>
+    </table>
+  </div>
+
+  <h2>リソース</h2>
+  <div class="card scroll">
+    <table>
+      <tr><th>入れ方のくわしい説明</th><td>docs/移行.md・docs/開発PC.md</td></tr>
+      <tr><th>画面の仕様</th><td>ui_spec.md</td></tr>
+      <tr><th>使っている部品</th><td>docs/ハードウェア.md（型番・数・状態）</td></tr>
+      <tr><th>モーター</th><td>docs/VESC.md・docs/AM32.md</td></tr>
+      <tr><th>ネットワーク</th><td>network_setup.md（ホットスポット・スマホのカメラ・Tailscale）</td></tr>
+      <tr><th>言葉の決まり</th><td>docs/用語.md</td></tr>
+      <tr><th>ロボットの作り方のノート</th><td><a href="https://github.com/YamanakaRobotix/robot-mecha-knowledge">robot-mecha-knowledge</a></td></tr>
+    </table>
+    <p style="color:var(--muted);font-size:.85rem;margin:8px 0 0">docs などはリポジトリの中のファイル（公開版で読めるようにする予定）。</p>
+  </div>
+
+  <h2>動いている所・まだの所</h2>
+  <div class="card scroll">
+    <table>
+      <tr><td class="ok">✓</td><td>画面・ゲームパッド・緊急停止・ウォッチドッグ・自動ブレーキ（ダミーで）</td></tr>
+      <tr><td class="ok">✓</td><td>地図づくり・自動探索・高低差（ダミーの世界で）</td></tr>
+      <tr><td class="ok">✓</td><td>VESC 1 台でモーターを回す（ベンチ）、USB カメラ、スマホのカメラ</td></tr>
+      <tr><td class="ok">✓</td><td>アーム（mock）、物体検出、文字起こし</td></tr>
+      <tr><td class="wip">…</td><td>クローラーの実機（VESC 2 台・LA8308・自作減速機）、LiDAR の実機</td></tr>
+      <tr><td class="wip">…</td><td>アームの実機、ESP32 のサーボ・IMU、AI のタブ（本物の API）</td></tr>
+    </table>
+  </div>
+</main>
+</body>
+</html>
