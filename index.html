@@ -1,9 +1,94 @@
-<h1>四足ロボット</h1>
-<p>蜘蛛型ロボットの設計</p>
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YamanakaRobotix の成果物</title>
+<meta name="description" content="ロボットづくりで作った物の一覧">
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #5d6676;
+    --line: #e2e5ea; --accent: #2f6fdb; --tag: #eef2f8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12151b; --card: #1b2029; --text: #e6e9ef; --muted: #9aa3b2;
+      --line: #2a303b; --accent: #7aa7ff; --tag: #242b37;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
+    line-height: 1.6;
+  }
+  main { max-width: 960px; margin: 0 auto; padding: 32px 16px 48px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  .lead { color: var(--muted); margin: 0 0 28px; }
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 18px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .card h2 { font-size: 1.1rem; margin: 0; display: flex; gap: 8px; align-items: center; }
+  .icon { font-size: 1.5rem; }
+  .card p { margin: 0; color: var(--muted); font-size: .95rem; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tags span { background: var(--tag); border-radius: 999px; padding: 1px 10px; font-size: .8rem; color: var(--muted); }
+  .links { margin-top: auto; padding-top: 6px; display: flex; flex-wrap: wrap; gap: 14px; }
+  .links a { color: var(--accent); font-weight: 600; text-decoration: none; }
+  .links a:hover { text-decoration: underline; }
+  .date { font-size: .8rem; color: var(--muted); }
+  footer { margin-top: 40px; color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>成果物</h1>
+  <p class="lead">ロボットづくりで作った物の一覧</p>
+  <div class="grid" id="works"></div>
+  <footer>新しい物は上に足していく。</footer>
+</main>
+<script>
+// 成果物の一覧。新しく作ったら、いちばん上に 1 つ足す
+const works = [
+  {
+    icon: '🐱', title: '猫のカメラ（Cat Avatar Mirror）', date: '2026-12',
+    text: 'カメラで顔・手・体の動きを読んで、猫の絵が同じように動く。映像はブラウザの中だけで処理する。',
+    tags: ['MediaPipe', 'ブラウザ', 'カメラ'],
+    links: [
+      ['開く', 'https://yamanakarobotix.github.io/cat_avatar_mirror/'],
+      ['コード', 'https://github.com/YamanakaRobotix/cat_avatar_mirror'],
+    ],
+  },
+  {
+    icon: '🕷️', title: '四足ロボット', date: '',
+    text: '蜘蛛型ロボットの設計。脚の設計・トルク計算・CNC 加工。',
+    tags: ['機械設計', 'CNC'],
+    links: [],
+  },
+];
 
-<h2>内容</h2>
-<ul>
-  <li>脚設計</li>
-  <li>トルク計算</li>
-  <li>CNC加工</li>
-</ul>
+const el = document.getElementById('works');
+for (const w of works) {
+  const c = document.createElement('article');
+  c.className = 'card';
+  const h = document.createElement('h2');
+  const i = document.createElement('span'); i.className = 'icon'; i.textContent = w.icon;
+  const n = document.createElement('span'); n.textContent = w.title;
+  h.append(i, n); c.append(h);
+  if (w.date) { const d = document.createElement('div'); d.className = 'date'; d.textContent = w.date; c.append(d); }
+  const p = document.createElement('p'); p.textContent = w.text; c.append(p);
+  const t = document.createElement('div'); t.className = 'tags';
+  for (const s of w.tags) { const x = document.createElement('span'); x.textContent = s; t.append(x); }
+  c.append(t);
+  if (w.links.length) {
+    const l = document.createElement('div'); l.className = 'links';
+    for (const [name, url] of w.links) { const a = document.createElement('a'); a.href = url; a.textContent = name + ' →'; l.append(a); }
+    c.append(l);
+  }
+  el.append(c);
+}
+</script>
+</body>
+</html>
